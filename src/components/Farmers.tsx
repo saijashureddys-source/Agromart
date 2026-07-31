@@ -242,13 +242,10 @@ export function Farmers({
                   </td>
                 </tr>
               ) : (
-                filteredFarmers.map((f, i) => {
+                filteredFarmers.map((f) => {
                   const hasOutstanding = f.outstandingBalance > 0;
                   const hasCredit = f.outstandingBalance < 0;
                   
-                  // Compute a simple short ID
-                  const shortId = `FM${String(farmers.length - i).padStart(3, '0')}`;
-
                   return (
                     <tr key={f.id} className={cn("transition-colors", isDark ? "hover:bg-[#1c2331]/20" : "hover:bg-slate-50/50")}>
                       <td className="px-6 py-4">
