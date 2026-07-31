@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚂 The Color Train Song – Monster Crew</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Fredoka+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red: #FF3B30;
+      --blue: #007AFF;
+      --yellow: #FFD600;
+      --green: #34C759;
+      --purple: #AF52DE;
+      --orange: #FF9500;
+      --bg-dark: #1a0533;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-dark);
+      font-family: 'Bubblegum Sans', cursive;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: radial-gradient(circle at 20% 20%, rgba(175,82,222,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(0,122,255,0.12) 0%, transparent 50%);
+    }
+
+    .title-bar {
+      text-align: center;
+      padding: 18px 0 10px;
+      z-index: 10;
+    }
+    .title-bar h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      background: linear-gradient(90deg,#ff3b30,#ff9500,#ffd600,#34c759,#007aff,#af52de);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 2px;
+    }
+    .title-bar p {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    /* VIDEO WRAPPER */
+    .video-wrapper {
+      position: relative;
+      width: min(900px, 97vw);
+      aspect-ratio: 16/9;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(255,214,0,0.3), 0 8px 40px #000a;
+      border: 4px solid rgba(255,255,255,0.12);
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    .scene.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 0.8s ease;
+    }
+
+    .scene.active .scene-bg {
+      animation: kenBurns 15s ease-in-out forwards;
+    }
+    @keyframes kenBurns {
+      0%   { transform: scale(1.10) translate(2%, 1%); }
+      50%  { transform: scale(1.14) translate(-2%, -1%); }
+      100% { transform: scale(1.06) translate(1%, 2%); }
+    }
+
+    .scene-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.08) 50%, transparent 100%);
+    }
+
+    /* SCENE HEADER */
+    .scene-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+    }
+    .scene-title-tag {
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px);
+      border-radius: 50px;
+      padding: 5px 16px;
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(0.65rem, 1.5vw, 0.9rem);
+      color: rgba(255,255,255,0.9);
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .color-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .cdot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.45);
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    /* LYRICS */
+    .lyrics-box {
+      position: relative;
+      z-index: 5;
+      width: 94%;
+      margin-bottom: 16px;
+      text-align: center;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .scene-label {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(0.6rem, 1.4vw, 0.85rem);
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .lyric-line {
+      font-size: clamp(0.9rem, 2.1vw, 1.35rem);
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.95), 0 0 24px rgba(255,214,0,0.35);
+      line-height: 1.5;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .lyric-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .lyric-line.highlight {
+      color: #FFE566;
+      font-size: clamp(1.05rem, 2.4vw, 1.55rem);
+      font-family: 'Fredoka One', cursive;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.9), 0 0 30px rgba(255,230,0,0.5);
+    }
+
+    /* PARTICLES */
+    .particles { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      animation: floatBubble linear infinite;
+    }
+    @keyframes floatBubble {
+      0%   { transform: translateY(0) scale(1); opacity: 0.75; }
+      100% { transform: translateY(-110%) scale(0.2); opacity: 0; }
+    }
+
+    .confetti-piece {
+      position: absolute;
+      animation: fallingConfetti linear infinite;
+    }
+    @keyframes fallingConfetti {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    .sparkle {
+      position: absolute;
+      clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+      animation: sparklePulse ease-in-out infinite alternate;
+    }
+    @keyframes sparklePulse {
+      0%   { transform: scale(0.4) rotate(0deg); opacity: 0.3; }
+      100% { transform: scale(1.6) rotate(45deg); opacity: 1; }
+    }
+
+    /* SUBSCRIBE */
+    .subscribe-btn {
+      position: absolute;
+      bottom: 100px; right: 20px;
+      z-index: 8;
+      background: linear-gradient(135deg, #FF3B30, #FF6B6B);
+      color: #fff;
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(0.8rem, 1.8vw, 1rem);
+      padding: 10px 22px;
+      border-radius: 50px;
+      border: 3px solid rgba(255,255,255,0.5);
+      cursor: pointer;
+      animation: subscribePop 0.7s ease-in-out infinite alternate;
+      display: none;
+      box-shadow: 0 4px 20px rgba(255,59,48,0.7);
+    }
+    @keyframes subscribePop {
+      0%  { transform: scale(1) rotate(-1.5deg); }
+      100%{ transform: scale(1.1) rotate(1.5deg); }
+    }
+
+    /* CONTROLS */
+    .controls {
+      width: min(900px, 97vw);
+      padding: 14px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 11px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #FF3B30,#FF9500,#FFD600,#34C759,#007AFF,#AF52DE);
+      width: 0%;
+      transition: width 0.9s linear;
+    }
+
+    .scene-dots {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.25s;
+      color: rgba(255,255,255,0.55);
+      font-family: 'Fredoka One', cursive;
+      background: rgba(255,255,255,0.06);
+    }
+    .dot:hover { transform: scale(1.22); border-color: rgba(255,255,255,0.5); }
+    .dot.active-dot {
+      border-color: #FFD600;
+      color: #FFD600;
+      background: rgba(255,214,0,0.14);
+      box-shadow: 0 0 16px rgba(255,214,0,0.55);
+      transform: scale(1.2);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(0.85rem, 1.8vw, 1rem);
+      padding: 10px 24px;
+      border: none; border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+    .btn:hover { transform: scale(1.08); }
+    .btn:active { transform: scale(0.95); }
+
+    .btn-prev { background: rgba(255,255,255,0.1); color: #fff; border: 2px solid rgba(255,255,255,0.2); }
+    .btn-play {
+      background: linear-gradient(135deg,#FFD600,#FF9500);
+      color: #1a0533;
+      padding: 12px 40px;
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      box-shadow: 0 4px 20px rgba(255,200,0,0.5);
+    }
+    .btn-next { background: rgba(255,255,255,0.1); color: #fff; border: 2px solid rgba(255,255,255,0.2); }
+
+    .timer {
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.88rem;
+      color: rgba(255,255,255,0.48);
+      text-align: center;
+    }
+
+    /* LOADING FALLBACK */
+    .scene-bg-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      z-index: 1;
+    }
+
+    @media (max-width: 480px) {
+      .lyrics-box { margin-bottom: 8px; }
+      .dot { width: 30px; height: 30px; font-size: 13px; }
+      .scene-header { padding: 8px 10px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="title-bar">
+  <h1>🚂 The Color Train Song</h1>
+  <p>Monster Crew Color Learning Adventure</p>
+</div>
+
+<div class="video-wrapper" id="videoWrapper">
+
+  <!-- SCENE 1 -->
+  <div class="scene active" id="scene-0" data-duration="15">
+    <div class="scene-bg-fallback">🚂🌈☁️</div>
+    <img class="scene-bg" src="scene1_intro_train_1784823272254.png" alt="Scene 1 – Train Introduction" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p0"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🎬 Scene 1 · Introduction (0:00–0:15)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#FF3B30;color:#FF3B30;"></div>
+        <div class="cdot" style="background:#007AFF;color:#007AFF;"></div>
+        <div class="cdot" style="background:#FFD600;color:#FFD600;"></div>
+        <div class="cdot" style="background:#34C759;color:#34C759;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Scene 1 – Introduction</div>
+      <div class="lyric-line" data-delay="0.4">Chugga-chugga, choo-choo! Here comes the train! 🚂</div>
+      <div class="lyric-line" data-delay="1.5">Let's learn our colors with the monster crew! 👾</div>
+    </div>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div class="scene" id="scene-1" data-duration="20">
+    <div class="scene-bg-fallback">🌈🚂🌿</div>
+    <img class="scene-bg" src="scene2_chorus1_train_zooming_1784823681219.png" alt="Scene 2 – Chorus 1" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p1"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🎵 Scene 2 · Chorus 1 (0:15–0:35)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#007AFF;color:#007AFF;"></div>
+        <div class="cdot" style="background:#AF52DE;color:#AF52DE;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Chorus 1</div>
+      <div class="lyric-line highlight" data-delay="0.4">Chug-a-long, zoom-a-long, watch the colors fly! 🌈</div>
+      <div class="lyric-line" data-delay="1.3">Look at the world as we pass it by!</div>
+      <div class="lyric-line highlight" data-delay="2.3">Red, blue, yellow, and green so bright,</div>
+      <div class="lyric-line" data-delay="3.3">Riding on the Color Train day and night! 🌙</div>
+    </div>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div class="scene" id="scene-2" data-duration="20">
+    <div class="scene-bg-fallback">🔴👾🔵</div>
+    <img class="scene-bg" src="scene3_verse1_red_blue_monsters_1784823694651.png" alt="Scene 3 – Red & Blue" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p2"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🔴🔵 Scene 3 · Verse 1 – Red &amp; Blue (0:35–0:55)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#FF3B30;color:#FF3B30;"></div>
+        <div class="cdot" style="background:#007AFF;color:#007AFF;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Verse 1 – Red &amp; Blue</div>
+      <div class="lyric-line" data-delay="0.4">Here comes Zippy, jumping on ahead,</div>
+      <div class="lyric-line highlight" data-delay="1.4">He's a silly little monster who is bright, bright 🔴 RED!</div>
+      <div class="lyric-line" data-delay="2.5">Next is big Bumbo, standing near the track,</div>
+      <div class="lyric-line highlight" data-delay="3.5">He's 🔵 BLUE from his toes to the top of his back!</div>
+    </div>
+  </div>
+
+  <!-- SCENE 4 -->
+  <div class="scene" id="scene-3" data-duration="20">
+    <div class="scene-bg-fallback">🎊🔴💙</div>
+    <img class="scene-bg" src="scene4_chorus2_confetti_1784823705734.png" alt="Scene 4 – Chorus 2" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p3"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🎊 Scene 4 · Chorus 2 (0:55–1:15)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#FF3B30;color:#FF3B30;"></div>
+        <div class="cdot" style="background:#007AFF;color:#007AFF;"></div>
+        <div class="cdot" style="background:#FFD600;color:#FFD600;"></div>
+        <div class="cdot" style="background:#34C759;color:#34C759;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Chorus 2</div>
+      <div class="lyric-line highlight" data-delay="0.4">Chug-a-long, zoom-a-long, watch the colors fly! 🌈</div>
+      <div class="lyric-line" data-delay="1.3">Look at the world as we pass it by!</div>
+      <div class="lyric-line highlight" data-delay="2.3">Red, blue, yellow, and green so bright,</div>
+      <div class="lyric-line" data-delay="3.3">Riding on the Color Train day and night! ⭐</div>
+    </div>
+  </div>
+
+  <!-- SCENE 5 -->
+  <div class="scene" id="scene-4" data-duration="20">
+    <div class="scene-bg-fallback">🌟🟡🟢</div>
+    <img class="scene-bg" src="scene5_verse2_yellow_green_monsters_1784823715663.png" alt="Scene 5 – Yellow & Green" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p4"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🌟🟢 Scene 5 · Verse 2 – Yellow &amp; Green (1:15–1:35)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#FFD600;color:#FFD600;"></div>
+        <div class="cdot" style="background:#34C759;color:#34C759;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Verse 2 – Yellow &amp; Green</div>
+      <div class="lyric-line" data-delay="0.4">Look at sunny Pip, shining like a star,</div>
+      <div class="lyric-line highlight" data-delay="1.4">He's a soft 🌟 YELLOW monster in the middle car!</div>
+      <div class="lyric-line" data-delay="2.5">Then comes Giggles, laughing on the scene,</div>
+      <div class="lyric-line highlight" data-delay="3.5">Covered in spots that are leafy 🟢 GREEN!</div>
+    </div>
+  </div>
+
+  <!-- SCENE 6 -->
+  <div class="scene" id="scene-5" data-duration="13">
+    <div class="scene-bg-fallback">🍎🌊☀️🌳</div>
+    <img class="scene-bg" src="scene6_bridge_real_objects_1784823736597.png" alt="Scene 6 – Bridge" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p5"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🍎 Scene 6 · Bridge (1:35–1:48)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#FF3B30;color:#FF3B30;"></div>
+        <div class="cdot" style="background:#007AFF;color:#007AFF;"></div>
+        <div class="cdot" style="background:#FFD600;color:#FFD600;"></div>
+        <div class="cdot" style="background:#34C759;color:#34C759;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Bridge</div>
+      <div class="lyric-line highlight" data-delay="0.3">🍎 Red like an apple!</div>
+      <div class="lyric-line highlight" data-delay="1.1">🌊 Blue like the sea!</div>
+      <div class="lyric-line highlight" data-delay="2.0">☀️ Yellow like the sunshine!</div>
+      <div class="lyric-line highlight" data-delay="2.9">🌳 Green like a tree!</div>
+    </div>
+  </div>
+
+  <!-- SCENE 7 -->
+  <div class="scene" id="scene-6" data-duration="12">
+    <div class="scene-bg-fallback">🎉👾🎊</div>
+    <img class="scene-bg" src="scene7_final_chorus_all_monsters_1784823746294.png" alt="Scene 7 – Final Chorus" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p6"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">🎉 Scene 7 · Final Chorus (1:48–2:00)</div>
+      <div class="color-dots">
+        <div class="cdot" style="background:#FF3B30;color:#FF3B30;"></div>
+        <div class="cdot" style="background:#007AFF;color:#007AFF;"></div>
+        <div class="cdot" style="background:#FFD600;color:#FFD600;"></div>
+        <div class="cdot" style="background:#34C759;color:#34C759;"></div>
+      </div>
+    </div>
+    <div class="lyrics-box">
+      <div class="scene-label">Final Chorus</div>
+      <div class="lyric-line highlight" data-delay="0.4">Chug-a-long, zoom-a-long, watch the colors fly! 🌈</div>
+      <div class="lyric-line" data-delay="1.3">Look at the world as we pass it by!</div>
+      <div class="lyric-line highlight" data-delay="2.3">Red, blue, yellow, and green so bright,</div>
+      <div class="lyric-line" data-delay="3.3">Riding on the Color Train day and night! 🌙</div>
+    </div>
+  </div>
+
+  <!-- SCENE 8 -->
+  <div class="scene" id="scene-7" data-duration="10">
+    <div class="scene-bg-fallback">🌈🚂👋</div>
+    <img class="scene-bg" src="scene8_outro_rainbow_tunnel_1784823757036.png" alt="Scene 8 – Outro" onerror="this.style.display='none'" />
+    <div class="scene-overlay"></div>
+    <div class="particles" id="p7"></div>
+    <div class="scene-header">
+      <div class="scene-title-tag">👋 Scene 8 · Outro (2:00–2:10)</div>
+    </div>
+    <button class="subscribe-btn" id="subBtn">🔔 Subscribe!</button>
+    <div class="lyrics-box">
+      <div class="scene-label">Outro</div>
+      <div class="lyric-line" data-delay="0.4">All the monsters waving, "Bye-bye, friends!" 👋</div>
+      <div class="lyric-line" data-delay="1.4">That's where the Color Train journey ends!</div>
+      <div class="lyric-line highlight" data-delay="2.5">Choo-choo! 🚂</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="scene-dots" id="sceneDots"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-prev" id="btnPrev">⬅ Prev</button>
+    <button class="btn btn-play" id="btnPlay">▶ Play</button>
+    <button class="btn btn-next" id="btnNext">Next ➡</button>
+  </div>
+
+  <div class="timer" id="timer">Scene 1 of 8  ·  0:00 / 2:10</div>
+</div>
+
+<script>
+const SCENES_META = [
+  { label:'🚂', particleType:'bubble',   colors:['#FF3B30','#FF9500','#FFD600','#34C759','#007AFF','#AF52DE'] },
+  { label:'🌈', particleType:'sparkle',  colors:['#007AFF','#AF52DE','#5AC8FA','#FFD600'] },
+  { label:'🔴', particleType:'bubble',   colors:['#FF3B30','#FF6B6B','#FF9500','#FFE0E0'] },
+  { label:'🎊', particleType:'confetti', colors:['#FF3B30','#007AFF','#FFD600','#34C759','#AF52DE'] },
+  { label:'🌟', particleType:'bubble',   colors:['#FFD600','#34C759','#FFE066','#A8FF78'] },
+  { label:'🍎', particleType:'sparkle',  colors:['#FF3B30','#007AFF','#FFD600','#34C759'] },
+  { label:'🎉', particleType:'confetti', colors:['#FF3B30','#007AFF','#FFD600','#34C759','#AF52DE','#FF9500'] },
+  { label:'👋', particleType:'bubble',   colors:['#FF3B30','#FF9500','#FFD600','#34C759','#007AFF','#AF52DE'] },
+];
+
+const TOTAL_SECS = 130;
+let currentScene = 0;
+let isPlaying = false;
+let elapsed = 0;
+let totalElapsed = 0;
+let ticker = null;
+let lyricTimers = [];
+
+// BUILD DOTS
+const dotsContainer = document.getElementById('sceneDots');
+SCENES_META.forEach((s, i) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 0 ? ' active-dot' : '');
+  dot.textContent = s.label;
+  dot.title = 'Scene ' + (i + 1);
+  dot.id = 'dot-' + i;
+  dot.addEventListener('click', () => {
+    clearInterval(ticker);
+    isPlaying = false;
+    document.getElementById('btnPlay').textContent = '▶ Play';
+    goToScene(i);
+  });
+  dotsContainer.appendChild(dot);
+});
+
+// PARTICLES
+function spawnParticles(idx) {
+  const container = document.getElementById('p' + idx);
+  container.innerHTML = '';
+  const s = SCENES_META[idx];
+  const count = s.particleType === 'confetti' ? 28 : 16;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    const color = s.colors[Math.floor(Math.random() * s.colors.length)];
+    const delay = (Math.random() * 4).toFixed(2);
+    const dur   = (2.5 + Math.random() * 4.5).toFixed(2);
+
+    if (s.particleType === 'bubble') {
+      el.className = 'bubble';
+      const size = 10 + Math.random() * 26;
+      el.style.cssText = `width:${size}px;height:${size}px;background:${color};
+        left:${(Math.random()*95).toFixed(1)}%;bottom:${(Math.random()*25).toFixed(1)}%;
+        animation-duration:${dur}s;animation-delay:${delay}s;
+        box-shadow:inset 0 -2px 5px rgba(255,255,255,0.35);`;
+    } else if (s.particleType === 'confetti') {
+      el.className = 'confetti-piece';
+      const w = 8 + Math.random() * 10;
+      const h = 8 + Math.random() * 10;
+      el.style.cssText = `background:${color};width:${w}px;height:${h}px;
+        left:${(Math.random()*98).toFixed(1)}%;top:-15px;
+        border-radius:${Math.random()>0.5?'50%':'2px'};
+        animation-duration:${dur}s;animation-delay:${delay}s;`;
+    } else {
+      el.className = 'sparkle';
+      const size = 7 + Math.random() * 14;
+      el.style.cssText = `width:${size}px;height:${size}px;background:${color};
+        left:${(Math.random()*95).toFixed(1)}%;top:${(Math.random()*75).toFixed(1)}%;
+        animation-duration:${(0.6+Math.random()*1.8).toFixed(2)}s;
+        animation-delay:${delay}s;`;
+    }
+    container.appendChild(el);
+  }
+}
+
+// LYRICS
+function animateLyrics(sceneEl) {
+  lyricTimers.forEach(clearTimeout);
+  lyricTimers = [];
+  const lines = sceneEl.querySelectorAll('.lyric-line');
+  lines.forEach(l => l.classList.remove('show'));
+  lines.forEach(line => {
+    const delay = parseFloat(line.dataset.delay || 0) * 1000;
+    const t = setTimeout(() => line.classList.add('show'), delay + 300);
+    lyricTimers.push(t);
+  });
+}
+
+// PROGRESS
+function getSceneStartSec(idx) {
+  let t = 0;
+  for (let i = 0; i < idx; i++) t += parseInt(document.getElementById('scene-' + i).dataset.duration);
+  return t;
+}
+
+function updateProgress() {
+  const pct = Math.min(100, (totalElapsed / TOTAL_SECS) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  const m = Math.floor(totalElapsed / 60);
+  const s = Math.floor(totalElapsed % 60);
+  document.getElementById('timer').textContent =
+    `Scene ${currentScene + 1} of 8  ·  ${m}:${String(s).padStart(2,'0')} / 2:10`;
+}
+
+// SHOW SCENE
+function showScene(idx) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.dot').forEach(d => d.classList.remove('active-dot'));
+  const sceneEl = document.getElementById('scene-' + idx);
+  sceneEl.classList.add('active');
+  document.getElementById('dot-' + idx).classList.add('active-dot');
+  spawnParticles(idx);
+  animateLyrics(sceneEl);
+  document.getElementById('subBtn').style.display = idx === 7 ? 'block' : 'none';
+  updateProgress();
+}
+
+function goToScene(idx) {
+  currentScene = idx;
+  elapsed = 0;
+  totalElapsed = getSceneStartSec(idx);
+  showScene(idx);
+}
+
+// PLAY/PAUSE
+document.getElementById('btnPlay').addEventListener('click', () => {
+  const btn = document.getElementById('btnPlay');
+  if (btn.textContent.includes('Replay')) {
+    currentScene = 0; elapsed = 0; totalElapsed = 0;
+    showScene(0);
+    btn.textContent = '▶ Play';
+    return;
+  }
+  isPlaying = !isPlaying;
+  btn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+  if (isPlaying) {
+    ticker = setInterval(() => {
+      elapsed++;
+      totalElapsed++;
+      const dur = parseInt(document.getElementById('scene-' + currentScene).dataset.duration);
+      if (elapsed >= dur) {
+        if (currentScene < 7) {
+          currentScene++;
+          elapsed = 0;
+          showScene(currentScene);
+        } else {
+          clearInterval(ticker);
+          isPlaying = false;
+          btn.textContent = '🔄 Replay';
+        }
+      }
+      updateProgress();
+    }, 1000);
+  } else {
+    clearInterval(ticker);
+  }
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  clearInterval(ticker); isPlaying = false;
+  document.getElementById('btnPlay').textContent = '▶ Play';
+  goToScene(Math.max(0, currentScene - 1));
+});
+document.getElementById('btnNext').addEventListener('click', () => {
+  clearInterval(ticker); isPlaying = false;
+  document.getElementById('btnPlay').textContent = '▶ Play';
+  goToScene(Math.min(7, currentScene + 1));
+});
+
+document.getElementById('progressWrap').addEventListener('click', e => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct  = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  totalElapsed = Math.floor(pct * TOTAL_SECS);
+  let t = 0;
+  for (let i = 0; i < 8; i++) {
+    const dur = parseInt(document.getElementById('scene-' + i).dataset.duration);
+    if (t + dur > totalElapsed || i === 7) {
+      currentScene = i; elapsed = totalElapsed - t; break;
+    }
+    t += dur;
+  }
+  showScene(currentScene);
+  updateProgress();
+});
+
+document.getElementById('subBtn').addEventListener('click', () => {
+  alert('🎉 Thanks for watching the Color Train! Subscribe for more monster adventures! 🚂🌈');
+});
+
+// INIT
+showScene(0);
+</script>
+</body>
+</html>
